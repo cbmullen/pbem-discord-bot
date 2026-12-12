@@ -89,7 +89,7 @@ and public key are different credentials, and the token must remain private.
 3. Under **Bot Permissions**, select:
    - **View Channels**
    - **Send Messages**
-   - **Manage Messages** (used to pin and refresh game board messages)
+   - **Pin Messages** (used to pin and refresh game board messages)
 4. Copy the generated URL and open it in a browser.
 5. Choose the server where you have permission to manage/invite apps, review the
    requested permissions, and select **Authorize**.
@@ -97,13 +97,13 @@ and public key are different credentials, and the token must remain private.
    The same application and bot can be installed in multiple servers.
 
 The bot needs permission to view and send messages in the channel where `/pbem`
-is run. It also needs **Manage Messages** to pin and unpin game boards so the
+is run. It also needs **Pin Messages** to pin and unpin game boards so the
 active board stays at the top. You can restrict these channel permissions in
 Discord; the bot does not need administrator permission.
 
 If the bot is in the server but cannot access a particular channel, open that
 channel's **Edit Channel → Permissions** settings and allow the bot to **View
-Channel**, **Send Messages**, and **Manage Messages**. A channel-specific deny can override the
+Channel**, **Send Messages**, and **Pin Messages**. A channel-specific deny can override the
 server-level permission.
 
 Do not configure **Interactions Endpoint URL** yet. You will set it after
