@@ -555,6 +555,14 @@ test("/pbem-nodb creates and updates a board without making a database request",
       throw new Error("Unexpected non-Discord request");
     }
     if (url.includes("/webhooks/")) return new Response(null, { status: 204 });
+    if (init?.method === "PUT" && url.includes("/pins/")) {
+      messageOperations.push("pin-board");
+      return new Response(null, { status: 204 });
+    }
+    if (init?.method === "DELETE" && url.includes("/pins/")) {
+      messageOperations.push("unpin-old");
+      return new Response(null, { status: 204 });
+    }
     if (init?.method === "GET" && url.endsWith("/messages/board-id")) {
       return Response.json({ id: "board-id", ...boardMessage });
     }
@@ -649,7 +657,14 @@ test("/pbem-nodb creates and updates a board without making a database request",
     assert.equal(postedBoards.length, 2);
     assert.match(String(postedBoards[1]?.content), /<@user-2>/);
     assert.deepEqual(postedBoards[1]?.allowed_mentions, { parse: [] });
-    assert.deepEqual(messageOperations, ["post-board", "post-board", "delete-old"]);
+    assert.deepEqual(messageOperations, [
+      "post-board",
+      "pin-board",
+      "post-board",
+      "pin-board",
+      "unpin-old",
+      "delete-old",
+    ]);
     assert.equal(boardMessage?.id, "updated-board-id");
   } finally {
     if (previous.token === undefined) delete process.env.DISCORD_BOT_TOKEN;
