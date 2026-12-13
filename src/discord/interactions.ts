@@ -515,7 +515,6 @@ async function finishNoDbGameSetup(
     config.botToken,
     buildNoDbGameBoard(snapshot, true),
   );
-  await tryPinChannelMessage(interaction.channel_id, board.id, config.botToken);
   await editOriginal(interaction, config, {
     content: `Created **${name.replaceAll("@", "@\u200b")}** without using Neon. The Discord board is the only saved copy.`,
     components: [],
@@ -758,52 +757,11 @@ async function getNoDbBoardMessage(
   return message;
 }
 
-async function pinChannelMessage(
-  channelId: string,
-  messageId: string,
-  token: string,
-): Promise<void> {
-  await discordRequest(
-    `/channels/${channelId}/pins/${messageId}`,
-    token,
-    { method: "PUT" },
-  );
-}
-
-async function unpinChannelMessage(
-  channelId: string,
-  messageId: string,
-  token: string,
-): Promise<void> {
-  await discordRequest(
-    `/channels/${channelId}/pins/${messageId}`,
-    token,
-    { method: "DELETE" },
-  );
-}
-
-async function tryPinChannelMessage(
-  channelId: string,
-  messageId: string,
-  token: string,
-): Promise<void> {
-  try {
-    await pinChannelMessage(channelId, messageId, token);
-  } catch (error) {
-    console.error("Could not pin the PBEM board message:", error);
-  }
-}
-
 async function deleteChannelMessage(
   channelId: string,
   messageId: string,
   token: string,
 ): Promise<void> {
-  try {
-    await unpinChannelMessage(channelId, messageId, token);
-  } catch (error) {
-    console.error("Could not unpin the previous PBEM board message:", error);
-  }
   const response = await fetch(
     `${DISCORD_API}/channels/${channelId}/messages/${messageId}`,
     {
@@ -1220,11 +1178,6 @@ async function setupGameFromUserPicker(
       config.botToken,
       buildGameBoard(initialSnapshot, true),
     );
-    await tryPinChannelMessage(
-      draft.game.channelId,
-      board.id,
-      config.botToken,
-    );
     boardMessageId = board.id;
     const snapshot = await repository.activateGame(gameId, selected, board.id);
     gameActivated = true;
@@ -1284,7 +1237,7 @@ async function processNoDbBoardButton(
 
   const updated = updateNoDbGameBoard(message, customId);
   // shortcut: Discord cannot conditionally edit a message; simultaneous clicks can race while this board has no shared lock.
-  const updatedBoard = await postChannelMessage(
+  await postChannelMessage(
     channelId,
     config.botToken,
     {
@@ -1293,7 +1246,6 @@ async function processNoDbBoardButton(
       allowed_mentions: { parse: [] },
     },
   );
-  await tryPinChannelMessage(channelId, updatedBoard.id, config.botToken);
   try {
     await deleteChannelMessage(channelId, messageId, config.botToken);
   } catch (error) {
@@ -1353,11 +1305,6 @@ export async function moveUpdatedBoardToLatest(
       snapshot.game.channelId,
       token,
       board,
-    );
-    await tryPinChannelMessage(
-      snapshot.game.channelId,
-      nextMessage.id,
-      token,
     );
     const replaced = await repository.replaceBoardMessageId(
       gameId,
@@ -1828,11 +1775,6 @@ async function processGameRematch(
       source.game.channelId,
       config.botToken,
       buildGameBoard(initialSnapshot, true),
-    );
-    await tryPinChannelMessage(
-      source.game.channelId,
-      board.id,
-      config.botToken,
     );
     boardMessageId = board.id;
     const snapshot = await repository.activateGame(gameId, players, board.id);
