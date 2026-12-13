@@ -89,6 +89,16 @@ test("/pbem-gameover chooses an active game", () => {
   assert.equal(optionsOf(command)[0]?.autocomplete, true);
 });
 
+test("/pbem-find optionally chooses an active game", () => {
+  const command = commands.find((entry) => entry.name === "pbem-find");
+  assert.ok(command);
+  assert.deepEqual(
+    optionsOf(command).map((option) => [option.name, option.type, option.required]),
+    [["game", 3, false]],
+  );
+  assert.equal(optionsOf(command)[0]?.autocomplete, true);
+});
+
 test("/pbem-rematch chooses an active game and a new name", () => {
   const command = commands.find((entry) => entry.name === "pbem-rematch");
   assert.ok(command);
@@ -125,6 +135,7 @@ test("/pbem-help has an optional command choice", () => {
   const [option] = optionsOf(command);
   assert.ok(option);
   assert.deepEqual([option.name, option.type, option.required], ["command", 3, false]);
-  assert.equal(option.choices?.length, 18);
+  assert.equal(option.choices?.length, 19);
   assert.ok(option.choices?.some(({ value }) => value === "pbem-help"));
+  assert.ok(option.choices?.some(({ value }) => value === "pbem-find"));
 });

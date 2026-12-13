@@ -350,7 +350,7 @@ The command-registration script can safely be run again when slash-command
 definitions change. It replaces the application's global command definitions.
 New global commands can take a little while to appear in Discord. In a server
 where the bot is installed, open the slash-command picker and check that
-`/pbem`, `/pbem-nodb`, `/pbem-players`, `/pbem-teams`, `/pbem-gameover`, `/pbem-rematch`, `/pbem-status`, `/pbem-remind`, `/pbem-reminders`, `/pbem-notify`,
+`/pbem`, `/pbem-nodb`, `/pbem-players`, `/pbem-teams`, `/pbem-gameover`, `/pbem-rematch`, `/pbem-status`, `/pbem-find`, `/pbem-remind`, `/pbem-reminders`, `/pbem-notify`,
 `/pbem-delete`, `/pbem-list`, `/pbem-help`, `/pbem-delete-all`, `/pbem-away`,
 `/pbem-back`, `/pbem-delete-archive`, and `/pbem-delete-all-archives` are listed.
 
@@ -493,7 +493,7 @@ setting notifications, handling away status, and using every command, see the
   Player status and turn-mode changes are stored only in the Discord board.
   When a button is clicked, the updated board is reposted as the latest channel
   message and the previous board is removed. The game is lost if the board
-  message is deleted; list, status, away, and reminder commands do not manage
+  message is deleted; list, status, find, away, and reminder commands do not manage
   these games. Unlike database-backed boards, very closely timed clicks can
   race because Discord does not offer conditional message edits.
 - `/pbem name mode` creates a game in the current channel and presents a private
@@ -507,6 +507,10 @@ setting notifications, handling away status, and using every command, see the
   The command can be run in any channel in the server.
 - `/pbem-status game` privately shows an active game's mode, player statuses,
   start time, and automated reminder setting.
+- `/pbem-find [game]` privately links to the current board message for an active
+  game. Leave `game` empty when the current channel has only one active game;
+  otherwise choose it from autocomplete. The command can be run in any channel
+  in the server.
 - `/pbem-gameover game` asks you to confirm (and suggests `/pbem-rematch` first),
   then choose the winning player or shared team. It posts a public
   congratulations message, removes the active board, and moves the full game

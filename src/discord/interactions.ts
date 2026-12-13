@@ -41,6 +41,7 @@ const COMMAND_HELP: Record<string, string> = {
   "pbem-delete-archive": "`/pbem-delete-archive game` asks for confirmation, then permanently removes one completed game and recalculates archive statistics.",
   "pbem-delete-all-archives": "`/pbem-delete-all-archives` asks for confirmation, then permanently removes every completed game in this server and recalculates archive statistics.",
   "pbem-status": "`/pbem-status game` privately shows the active game's roster, turn mode, pending statuses, start time, reminder setting, and away status.",
+  "pbem-find": "`/pbem-find [game]` privately links to the current board message for an active game. Leave `game` empty when this channel has only one active game; otherwise use autocomplete to select it.",
   "pbem-away": "`/pbem-away [player] [until]` marks you or another member away across their active games. `until` is an optional YYYY-MM-DD return date in UTC; any away player pauses reminders for their games.",
   "pbem-back": "`/pbem-back [player]` clears your or another member's away status across the server. Any player can also use the grey board button; turn status is unchanged.",
   "pbem-gameover": "`/pbem-gameover game` confirms the game is ending, then lets you choose the winning player or team. The game is archived and its active board removed.",
@@ -1833,6 +1834,7 @@ async function autocompleteActiveGame(
       "pbem-reminders",
       "pbem-remind",
       "pbem-status",
+      "pbem-find",
       "pbem-teams",
       "pbem-players",
       "pbem-gameover",
@@ -1870,6 +1872,61 @@ async function processGameStatus(
     embeds: [buildGameStatusEmbed(snapshot)],
     allowed_mentions: { parse: [] },
   });
+}
+
+async function processGameFind(
+  interaction: InteractionPayload,
+  config: RuntimeConfig,
+  gameName?: string,
+): Promise<void> {
+  const guildId = interaction.guild_id;
+  const channelId = interaction.channel_id;
+  let snapshot: GameSnapshot | null = null;
+  if (guildId && gameName) {
+    snapshot = await openRepository(config.databaseUrl)
+      .getActiveGameByNameInGuild(guildId, gameName);
+  } else if (guildId && channelId) {
+    const activeGames = await openRepository(config.databaseUrl)
+      .listActiveGamesInGuild(guildId);
+    snapshot = onlyGameInChannel(activeGames, channelId) ?? null;
+    if (!snapshot) {
+      const channelGameCount = activeGames
+        .filter(({ game }) => game.channelId === channelId)
+        .length;
+      await editOriginal(interaction, config, {
+        content: channelGameCount === 0
+          ? "There is no active game in this channel. Choose a game from `/pbem-find game`."
+          : "There is more than one active game in this channel. Choose a game from `/pbem-find game`.",
+      });
+      return;
+    }
+  }
+  if (!snapshot) {
+    await editOriginal(interaction, config, {
+      content: "That game is not active in this server.",
+    });
+    return;
+  }
+  if (!snapshot.game.messageId) {
+    await editOriginal(interaction, config, {
+      content: `**${snapshot.game.name.replaceAll("@", "@\u200b")}** does not have a board message yet.`,
+    });
+    return;
+  }
+
+  const boardUrl = `https://discord.com/channels/${snapshot.game.guildId}/${snapshot.game.channelId}/${snapshot.game.messageId}`;
+  await editOriginal(interaction, config, {
+    content: `**${snapshot.game.name.replaceAll("@", "@\u200b")}** board: [Open the game board](${boardUrl})`,
+    allowed_mentions: { parse: [] },
+  });
+}
+
+export function onlyGameInChannel<T extends { game: { channelId: string } }>(
+  games: T[],
+  channelId: string,
+): T | undefined {
+  const matches = games.filter(({ game }) => game.channelId === channelId);
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 async function updateGameReminderDays(
@@ -2415,6 +2472,22 @@ async function handleInteraction(
         });
       }
       const task = processGameStatus(interaction, config, gameName);
+      return scheduledResponse(5, { flags: EPHEMERAL }, task, schedule, interaction, config);
+    }
+
+    if (commandName === "pbem-find") {
+      const gameName = optionValue(interaction, "game")?.trim();
+      if (
+        (gameName && gameName.length > 80) ||
+        !interaction.guild_id ||
+        !interaction.channel_id
+      ) {
+        return immediateResponse(4, {
+          content: "Use `/pbem-find` in a server channel.",
+          flags: EPHEMERAL,
+        });
+      }
+      const task = processGameFind(interaction, config, gameName);
       return scheduledResponse(5, { flags: EPHEMERAL }, task, schedule, interaction, config);
     }
 

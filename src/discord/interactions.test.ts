@@ -6,6 +6,7 @@ import {
   archivedGameChoices,
   commandHelpContent,
   handleDiscordRequest,
+  onlyGameInChannel,
   pendingUserIds,
   splitMessage,
   verifyDiscordSignature,
@@ -41,6 +42,19 @@ test("active game autocomplete filters games and caps choices at 25", () => {
   assert.equal(activeGameChoices(games, "").length, 25);
 });
 
+test("only a sole active game in the channel is selected automatically", () => {
+  const channelGame = { game: { channelId: "channel-id" } };
+  assert.equal(onlyGameInChannel([channelGame], "channel-id"), channelGame);
+  assert.equal(onlyGameInChannel([], "channel-id"), undefined);
+  assert.equal(
+    onlyGameInChannel([
+      channelGame,
+      { game: { channelId: "channel-id" } },
+    ], "channel-id"),
+    undefined,
+  );
+});
+
 test("archived game autocomplete returns game IDs and caps choices at 25", () => {
   const games = Array.from({ length: 30 }, (_, index) => ({
     gameId: `game-id-${index + 1}`,
@@ -67,6 +81,7 @@ test("/pbem-help gives command-specific help or the full guide link", () => {
   assert.match(commandHelpContent("pbem-delete-all-archives"), /every completed game/);
   assert.match(commandHelpContent("pbem-teams"), /2–8 server members/);
   assert.match(commandHelpContent("pbem-teams"), /user-guide\.html/);
+  assert.match(commandHelpContent("pbem-find"), /only one active game/);
   assert.match(commandHelpContent(), /^\*\*PBEM Discord Bot User Guide\*\*/);
   assert.match(commandHelpContent(), /user-guide\.html/);
 });

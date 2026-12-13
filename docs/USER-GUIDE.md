@@ -111,8 +111,8 @@ Button clicks repost the updated board and remove the previous one.
 
 This is a minimal, temporary board: deleting its board message loses the game.
 Database-backed commands such as `/pbem-players`, `/pbem-teams`, `/pbem-status`,
-`/pbem-remind`, `/pbem-away`, and `/pbem-gameover` do not manage no-database
-games. It does not support the later roster setup workflow available to
+`/pbem-find`, `/pbem-remind`, `/pbem-away`, and `/pbem-gameover` do not manage
+no-database games. It does not support the later roster setup workflow available to
 `/pbem`.
 
 ## Checking and managing games
@@ -138,6 +138,13 @@ Privately displays the selected active game's roster, pending/done statuses,
 turn mode, start time, reminder threshold, and any away players or pause status.
 For a shared team, away status is associated with the first selected member who
 represents its roster entry.
+
+### `/pbem-find [game]`
+
+Privately links to the current board message for the selected active game. If
+`game` is omitted, the command uses the only active game in the current channel.
+When the channel has no active game or more than one, choose a game from
+autocomplete. The command can be run in any channel in the server.
 
 ### `/pbem-rematch game name`
 
@@ -288,7 +295,7 @@ cannot be undone; active games are not affected.
 | Start a board without database storage | `/pbem-nodb` |
 | Add/remove individual players | `/pbem-players` |
 | Add/remove shared teams | `/pbem-teams` |
-| List games or inspect a game | `/pbem-list`, `/pbem-status` |
+| List games or inspect a game | `/pbem-list`, `/pbem-status`, `/pbem-find` |
 | Start a rematch | `/pbem-rematch` |
 | Set a game's reminder delay | `/pbem-reminders` |
 | Set scheduled delivery or quiet hours | `/pbem-notify` |

@@ -176,6 +176,21 @@ export const commands = [
     ],
   },
   {
+    name: "pbem-find",
+    description: "Find the current board message for an active game",
+    options: [
+      {
+        type: 3,
+        name: "game",
+        description: "Choose a game; omit when this channel has only one",
+        min_length: 1,
+        max_length: 80,
+        required: false,
+        autocomplete: true,
+      },
+    ],
+  },
+  {
     name: "pbem-away",
     description: "Mark a player as away in every game they are in on this server",
     options: [
@@ -306,6 +321,7 @@ export const commands = [
           { name: "/pbem-reminders", value: "pbem-reminders" },
           { name: "/pbem-delete", value: "pbem-delete" },
           { name: "/pbem-status", value: "pbem-status" },
+          { name: "/pbem-find", value: "pbem-find" },
           { name: "/pbem-away", value: "pbem-away" },
           { name: "/pbem-back", value: "pbem-back" },
           { name: "/pbem-gameover", value: "pbem-gameover" },
